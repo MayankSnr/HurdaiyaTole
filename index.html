@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>Hurdaiya Tole - Budget Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e9f0f5 0%, #d9e2ec 100%);
+            padding: 14px 12px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 18px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: #1e3c2c;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+            line-height: 1.3;
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: white;
+            padding: 12px 14px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        @media (min-width: 500px) {
+            .controls-bar {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+            }
+        }
+
+        .lang-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .lang-btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #e9ecef;
+            color: #2c5a3a;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .lang-btn.active {
+            background: #2a7f49;
+            color: white;
+        }
+
+        .admin-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media (min-width: 500px) {
+            .admin-section {
+                flex-direction: row;
+            }
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-viewer {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .status-admin {
+            background: #2a7f49;
+            color: white;
+        }
+
+        .login-btn, .logout-btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #2a7f49;
+            color: white;
+            font-size: 0.85rem;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 400px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 700px) {
+            .dashboard {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .card {
+            background: white;
+            padding: 16px 10px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #2c5a3a;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .card .amount {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #1e3c2c;
+            word-break: break-word;
+        }
+
+        .sections {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .sections {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1100px) {
+            .sections {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .section {
+            background: white;
+            padding: 16px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .section h2 {
+            color: #1e3c2c;
+            margin-bottom: 16px;
+            padding-left: 12px;
+            border-left: 4px solid #2a7f49;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #2c5a3a;
+            font-size: 0.8rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            background: #fefef7;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2a7f49;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background: #2a7f49;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            font-size: 0.95rem;
+        }
+
+        button[type="submit"]:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .table-wrapper {
+            margin-top: 18px;
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 280px;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 0.75rem;
+        }
+
+        th {
+            background: #f4f9f0;
+            color: #2c5a3a;
+            font-weight: 600;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            margin: 0 3px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .edit-btn {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .empty-row td {
+            text-align: center;
+            padding: 20px;
+            color: #999;
+            font-style: italic;
+        }
+
+        .section h3 {
+            font-size: 0.95rem;
+            color: #2c5a3a;
+            margin: 15px 0 8px 0;
+            padding-left: 8px;
+            border-left: 3px solid #2a7f49;
+        }
+
+        footer {
+            text-align: center;
+            padding: 14px;
+            color: #666;
+            font-size: 0.65rem;
+            background: rgba(255,255,255,0.6);
+            border-radius: 20px;
+            margin-top: 10px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px 8px;
+            }
+            .card .amount {
+                font-size: 1.3rem;
+            }
+            .section h2 {
+                font-size: 1.1rem;
+            }
+        }
+        
+        /* Save indicator */
+        .save-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2a7f49;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        .save-indicator.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="mainTitle">🏡 हुर्दैया टोल बजट व्यवस्थापन प्रणाली</h1>
+        </div>
+
+        <div class="controls-bar">
+            <div class="lang-buttons">
+                <button class="lang-btn active" id="btnNepali">🇳🇵 नेपाली</button>
+                <button class="lang-btn" id="btnEnglish">🇬🇧 English</button>
+            </div>
+            <div class="admin-section">
+                <span id="statusText" class="status-badge status-viewer">🔍 दर्शक मोड</span>
+                <button id="authBtn" class="login-btn">🔐 प्रशासक लगइन</button>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h3 id="totalCollectedLabel">💰 कुल संकलित</h3>
+                <div class="amount" id="totalCollected">रु 0</div>
+            </div>
+            <div class="card">
+                <h3 id="totalUsedLabel">📋 कुल खर्च</h3>
+                <div class="amount" id="totalUsed">रु 0</div>
+            </div>
+            <div class="card">
+                <h3 id="remainingLabel">⚡ बाँकी</h3>
+                <div class="amount" id="remaining">रु 0</div>
+            </div>
+        </div>
+
+        <div class="sections">
+            <div class="section">
+                <h2 id="incomeTitle">➕ चन्दा थप्नुहोस्</h2>
+                <form id="incomeForm">
+                    <div class="form-group">
+                        <label id="nameLabel">नाम / घरधुरी *</label>
+                        <input type="text" id="incomeName" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="amountLabel">रकम (रु.) *</label>
+                        <input type="number" id="incomeAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="dateLabel">मिति *</label>
+                        <input type="date" id="incomeDate" required>
+                    </div>
+                    <button type="submit" id="incomeSubmit">✅ थप्नुहोस्</button>
+                </form>
+                <div class="table-wrapper">
+                    <h3 id="incomeTableTitle">📋 चन्दा सूची</h3>
+                    <table id="incomeTable">
+                        <thead>
+                            <tr><th id="thName">नाम</th><th id="thAmount">रकम</th><th id="thDate">मिति</th><th id="thAction">कार्य</th></tr>
+                        </thead>
+                        <tbody id="incomeTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 id="expenseTitle">📝 खर्च थप्नुहोस्</h2>
+                <form id="expenseForm">
+                    <div class="form-group">
+                        <label id="purposeLabel">उद्देश्य *</label>
+                        <input type="text" id="expensePurpose" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="expAmountLabel">रकम (रु.) *</label>
+                        <input type="number" id="expenseAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="expDateLabel">मिति *</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+                    <button type="submit" id="expenseSubmit">✏️ थप्नुहोस्</button>
+                </form>
+                <div class="table-wrapper">
+                    <h3 id="expenseTableTitle">📊 खर्च सूची</h3>
+                    <table id="expenseTable">
+                        <thead>
+                            <tr><th id="thPurpose">उद्देश्य</th><th id="thExpAmount">रकम</th><th id="thExpDate">मिति</th><th id="thExpAction">कार्य</th></tr>
+                        </thead>
+                        <tbody id="expenseTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2 id="contributorTitle">🤝 सामग्री दाताहरू</h2>
+                <form id="contributorForm">
+                    <div class="form-group">
+                        <label id="contribNameLabel">नाम / संस्था *</label>
+                        <input type="text" id="contributorName" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="materialLabel">सामग्री विवरण *</label>
+                        <input type="text" id="contributorMaterial" required>
+                    </div>
+                    <div class="form-group">
+                        <label id="contribDateLabel">मिति</label>
+                        <input type="date" id="contributorDate">
+                    </div>
+                    <button type="submit" id="contributorSubmit">➕ थप्नुहोस्</button>
+                </form>
+                <div class="table-wrapper">
+                    <h3 id="contributorTableTitle">📋 दाता सूची</h3>
+                    <table id="contributorTable">
+                        <thead>
+                            <tr><th id="thCName">नाम</th><th id="thMaterial">सामग्री</th><th id="thCDate">मिति</th><th id="thCAction">कार्य</th></tr>
+                        </thead>
+                        <tbody id="contributorTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer id="footer">🔒 सुरक्षित प्रणाली - केवल प्रशासकले मात्र थप, सम्पादन र मेटाउन सक्छन्</footer>
+    </div>
+    
+    <div id="saveIndicator" class="save-indicator">💾 सुरक्षित भयो / Saved!</div>
+
+    <script>
+        const ADMIN_PASSWORD = "HurdaiyaAdmin2025";
+        let isAdmin = false;
+        let currentLang = "ne";
+        
+        let incomes = [];
+        let expenses = [];
+        let contributors = [];
+        
+        // Show save indicator
+        function showSaveIndicator() {
+            const indicator = document.getElementById("saveIndicator");
+            indicator.classList.add("show");
+            setTimeout(() => {
+                indicator.classList.remove("show");
+            }, 1500);
+        }
+        
+        function loadData() {
+            const savedIncomes = localStorage.getItem("hurdaiya_incomes");
+            const savedExpenses = localStorage.getItem("hurdaiya_expenses");
+            const savedContributors = localStorage.getItem("hurdaiya_contributors");
+            
+            incomes = savedIncomes ? JSON.parse(savedIncomes) : [];
+            expenses = savedExpenses ? JSON.parse(savedExpenses) : [];
+            contributors = savedContributors ? JSON.parse(savedContributors) : [];
+            
+            console.log("Data loaded:", { incomes, expenses, contributors });
+        }
+        
+        function saveData() {
+            localStorage.setItem("hurdaiya_incomes", JSON.stringify(incomes));
+            localStorage.setItem("hurdaiya_expenses", JSON.stringify(expenses));
+            localStorage.setItem("hurdaiya_contributors", JSON.stringify(contributors));
+            console.log("Data SAVED to localStorage:", { incomes, expenses, contributors });
+            showSaveIndicator();
+        }
+        
+        const translations = {
+            ne: {
+                mainTitle: "🏡 हुर्दैया टोल बजट व्यवस्थापन प्रणाली",
+                totalCollectedLabel: "💰 कुल संकलित",
+                totalUsedLabel: "📋 कुल खर्च",
+                remainingLabel: "⚡ बाँकी",
+                incomeTitle: "➕ चन्दा थप्नुहोस्",
+                nameLabel: "नाम / घरधुरी *",
+                amountLabel: "रकम (रु.) *",
+                dateLabel: "मिति *",
+                incomeSubmit: "✅ थप्नुहोस्",
+                incomeTableTitle: "📋 चन्दा सूची",
+                thName: "नाम", thAmount: "रकम", thDate: "मिति", thAction: "कार्य",
+                expenseTitle: "📝 खर्च थप्नुहोस्",
+                purposeLabel: "उद्देश्य *",
+                expAmountLabel: "रकम (रु.) *",
+                expDateLabel: "मिति *",
+                expenseSubmit: "✏️ थप्नुहोस्",
+                expenseTableTitle: "📊 खर्च सूची",
+                thPurpose: "उद्देश्य", thExpAmount: "रकम", thExpDate: "मिति", thExpAction: "कार्य",
+                contributorTitle: "🤝 सामग्री दाताहरू",
+                contribNameLabel: "नाम / संस्था *",
+                materialLabel: "सामग्री विवरण *",
+                contribDateLabel: "मिति",
+                contributorSubmit: "➕ थप्नुहोस्",
+                contributorTableTitle: "📋 दाता सूची",
+                thCName: "नाम", thMaterial: "सामग्री", thCDate: "मिति", thCAction: "कार्य",
+                footer: "🔒 सुरक्षित प्रणाली - केवल प्रशासकले मात्र थप, सम्पादन र मेटाउन सक्छन्",
+                viewerMode: "🔍 दर्शक मोड",
+                adminMode: "👑 प्रशासक मोड",
+                loginBtn: "🔐 प्रशासक लगइन",
+                logoutBtn: "🚪 लगआउट",
+                edit: "सम्पादन",
+                delete: "मेट्नुहोस्",
+                emptyIncome: "कुनै चन्दा छैन",
+                emptyExpense: "कुनै खर्च छैन",
+                emptyContributor: "कुनै दाता छैन"
+            },
+            en: {
+                mainTitle: "🏡 Hurdaiya Tole Budget Management System",
+                totalCollectedLabel: "💰 Total Collected",
+                totalUsedLabel: "📋 Total Used",
+                remainingLabel: "⚡ Remaining",
+                incomeTitle: "➕ Add Contribution",
+                nameLabel: "Name / Householder *",
+                amountLabel: "Amount (NPR) *",
+                dateLabel: "Date *",
+                incomeSubmit: "✅ Add",
+                incomeTableTitle: "📋 Contribution List",
+                thName: "Name", thAmount: "Amount", thDate: "Date", thAction: "Action",
+                expenseTitle: "📝 Add Expense",
+                purposeLabel: "Purpose *",
+                expAmountLabel: "Amount (NPR) *",
+                expDateLabel: "Date *",
+                expenseSubmit: "✏️ Add",
+                expenseTableTitle: "📊 Expense List",
+                thPurpose: "Purpose", thExpAmount: "Amount", thExpDate: "Date", thExpAction: "Action",
+                contributorTitle: "🤝 Material Contributors",
+                contribNameLabel: "Name / Organization *",
+                materialLabel: "Material Details *",
+                contribDateLabel: "Date",
+                contributorSubmit: "➕ Add",
+                contributorTableTitle: "📋 Contributors List",
+                thCName: "Name", thMaterial: "Material", thCDate: "Date", thCAction: "Action",
+                footer: "🔒 Secure System - Only admin can add, edit and delete",
+                viewerMode: "🔍 Viewer Mode",
+                adminMode: "👑 Admin Mode",
+                loginBtn: "🔐 Admin Login",
+                logoutBtn: "🚪 Logout",
+                edit: "Edit",
+                delete: "Delete",
+                emptyIncome: "No contributions yet",
+                emptyExpense: "No expenses yet",
+                emptyContributor: "No contributors yet"
+            }
+        };
+        
+        function applyLanguage() {
+            const t = translations[currentLang];
+            document.getElementById("mainTitle").innerText = t.mainTitle;
+            document.getElementById("totalCollectedLabel").innerText = t.totalCollectedLabel;
+            document.getElementById("totalUsedLabel").innerText = t.totalUsedLabel;
+            document.getElementById("remainingLabel").innerText = t.remainingLabel;
+            document.getElementById("incomeTitle").innerText = t.incomeTitle;
+            document.getElementById("nameLabel").innerText = t.nameLabel;
+            document.getElementById("amountLabel").innerText = t.amountLabel;
+            document.getElementById("dateLabel").innerText = t.dateLabel;
+            document.getElementById("incomeSubmit").innerText = t.incomeSubmit;
+            document.getElementById("incomeTableTitle").innerText = t.incomeTableTitle;
+            document.getElementById("thName").innerText = t.thName;
+            document.getElementById("thAmount").innerText = t.thAmount;
+            document.getElementById("thDate").innerText = t.thDate;
+            document.getElementById("thAction").innerText = t.thAction;
+            document.getElementById("expenseTitle").innerText = t.expenseTitle;
+            document.getElementById("purposeLabel").innerText = t.purposeLabel;
+            document.getElementById("expAmountLabel").innerText = t.expAmountLabel;
+            document.getElementById("expDateLabel").innerText = t.expDateLabel;
+            document.getElementById("expenseSubmit").innerText = t.expenseSubmit;
+            document.getElementById("expenseTableTitle").innerText = t.expenseTableTitle;
+            document.getElementById("thPurpose").innerText = t.thPurpose;
+            document.getElementById("thExpAmount").innerText = t.thExpAmount;
+            document.getElementById("thExpDate").innerText = t.thExpDate;
+            document.getElementById("thExpAction").innerText = t.thExpAction;
+            document.getElementById("contributorTitle").innerText = t.contributorTitle;
+            document.getElementById("contribNameLabel").innerText = t.contribNameLabel;
+            document.getElementById("materialLabel").innerText = t.materialLabel;
+            document.getElementById("contribDateLabel").innerText = t.contribDateLabel;
+            document.getElementById("contributorSubmit").innerText = t.contributorSubmit;
+            document.getElementById("contributorTableTitle").innerText = t.contributorTableTitle;
+            document.getElementById("thCName").innerText = t.thCName;
+            document.getElementById("thMaterial").innerText = t.thMaterial;
+            document.getElementById("thCDate").innerText = t.thCDate;
+            document.getElementById("thCAction").innerText = t.thCAction;
+            document.getElementById("footer").innerText = t.footer;
+            
+            const statusSpan = document.getElementById("statusText");
+            const authBtn = document.getElementById("authBtn");
+            
+            if (isAdmin) {
+                statusSpan.innerText = t.adminMode;
+                statusSpan.className = "status-badge status-admin";
+                authBtn.innerText = t.logoutBtn;
+                authBtn.className = "logout-btn";
+            } else {
+                statusSpan.innerText = t.viewerMode;
+                statusSpan.className = "status-badge status-viewer";
+                authBtn.innerText = t.loginBtn;
+                authBtn.className = "login-btn";
+            }
+            
+            renderAllTables();
+        }
+        
+        function formatDate(dateStr) {
+            if (!dateStr) return "";
+            const parts = dateStr.split("-");
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        
+        function getToday() {
+            const today = new Date();
+            return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+        }
+        
+        function updateDashboard() {
+            const totalCollected = incomes.reduce((sum, item) => sum + (item.amount || 0), 0);
+            const totalUsed = expenses.reduce((sum, item) => sum + (item.amount || 0), 0);
+            const remaining = totalCollected - totalUsed;
+            document.getElementById("totalCollected").innerHTML = `रु ${totalCollected.toFixed(2)}`;
+            document.getElementById("totalUsed").innerHTML = `रु ${totalUsed.toFixed(2)}`;
+            document.getElementById("remaining").innerHTML = `रु ${remaining.toFixed(2)}`;
+        }
+        
+        function renderIncomeTable() {
+            const tbody = document.getElementById("incomeTableBody");
+            const t = translations[currentLang];
+            if (incomes.length === 0) {
+                tbody.innerHTML = `<tr class="empty-row"><td colspan="4">${t.emptyIncome}<\/tr>`;
+                return;
+            }
+            tbody.innerHTML = "";
+            incomes.forEach(income => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = income.name;
+                row.insertCell(1).innerHTML = `रु ${income.amount.toFixed(2)}`;
+                row.insertCell(2).innerText = formatDate(income.date);
+                const actionCell = row.insertCell(3);
+                const editBtn = document.createElement("button");
+                editBtn.innerText = t.edit;
+                editBtn.className = "action-btn edit-btn";
+                editBtn.disabled = !isAdmin;
+                editBtn.onclick = () => editIncome(income.id);
+                const deleteBtn = document.createElement("button");
+                deleteBtn.innerText = t.delete;
+                deleteBtn.className = "action-btn delete-btn";
+                deleteBtn.disabled = !isAdmin;
+                deleteBtn.onclick = () => deleteIncome(income.id);
+                actionCell.appendChild(editBtn);
+                actionCell.appendChild(deleteBtn);
+            });
+        }
+        
+        function renderExpenseTable() {
+            const tbody = document.getElementById("expenseTableBody");
+            const t = translations[currentLang];
+            if (expenses.length === 0) {
+                tbody.innerHTML = `<tr class="empty-row"><td colspan="4">${t.emptyExpense}<\/tr>`;
+                return;
+            }
+            tbody.innerHTML = "";
+            expenses.forEach(expense => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = expense.purpose;
+                row.insertCell(1).innerHTML = `रु ${expense.amount.toFixed(2)}`;
+                row.insertCell(2).innerText = formatDate(expense.date);
+                const actionCell = row.insertCell(3);
+                const editBtn = document.createElement("button");
+                editBtn.innerText = t.edit;
+                editBtn.className = "action-btn edit-btn";
+                editBtn.disabled = !isAdmin;
+                editBtn.onclick = () => editExpense(expense.id);
+                const deleteBtn = document.createElement("button");
+                deleteBtn.innerText = t.delete;
+                deleteBtn.className = "action-btn delete-btn";
+                deleteBtn.disabled = !isAdmin;
+                deleteBtn.onclick = () => deleteExpense(expense.id);
+                actionCell.appendChild(editBtn);
+                actionCell.appendChild(deleteBtn);
+            });
+        }
+        
+        function renderContributorTable() {
+            const tbody = document.getElementById("contributorTableBody");
+            const t = translations[currentLang];
+            if (contributors.length === 0) {
+                tbody.innerHTML = `<tr class="empty-row"><td colspan="4">${t.emptyContributor}<\/tr>`;
+                return;
+            }
+            tbody.innerHTML = "";
+            contributors.forEach(contributor => {
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = contributor.name;
+                row.insertCell(1).innerText = contributor.material;
+                row.insertCell(2).innerText = formatDate(contributor.date);
+                const actionCell = row.insertCell(3);
+                const editBtn = document.createElement("button");
+                editBtn.innerText = t.edit;
+                editBtn.className = "action-btn edit-btn";
+                editBtn.disabled = !isAdmin;
+                editBtn.onclick = () => editContributor(contributor.id);
+                const deleteBtn = document.createElement("button");
+                deleteBtn.innerText = t.delete;
+                deleteBtn.className = "action-btn delete-btn";
+                deleteBtn.disabled = !isAdmin;
+                deleteBtn.onclick = () => deleteContributor(contributor.id);
+                actionCell.appendChild(editBtn);
+                actionCell.appendChild(deleteBtn);
+            });
+        }
+        
+        function renderAllTables() {
+            renderIncomeTable();
+            renderExpenseTable();
+            renderContributorTable();
+            updateDashboard();
+        }
+        
+        // ========== ALL CRUD OPERATIONS WITH PROPER SAVE ==========
+        function addIncome(name, amount, date) {
+            if (!isAdmin) return false;
+            const newIncome = { id: Date.now(), name, amount: parseFloat(amount), date };
+            incomes.push(newIncome);
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Income added and saved:", newIncome);
+            return true;
+        }
+        
+        function deleteIncome(id) {
+            if (!isAdmin) return;
+            incomes = incomes.filter(i => i.id !== id);
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Income deleted and saved, id:", id);
+        }
+        
+        function editIncome(id) {
+            if (!isAdmin) return;
+            const item = incomes.find(i => i.id === id);
+            if (!item) return;
+            const t = translations[currentLang];
+            const newName = prompt(t.edit + " name:", item.name);
+            if (newName === null) return;
+            const newAmount = prompt(t.edit + " amount:", item.amount);
+            if (newAmount === null) return;
+            if (!newAmount || isNaN(parseFloat(newAmount))) {
+                alert("Please enter a valid amount!");
+                return;
+            }
+            const newDate = prompt(t.edit + " date (YYYY-MM-DD):", item.date);
+            if (newDate === null) return;
+            
+            item.name = newName;
+            item.amount = parseFloat(newAmount);
+            item.date = newDate;
+            
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Income edited and saved:", item);
+            alert("✓ Successfully updated and saved!");
+        }
+        
+        function addExpense(purpose, amount, date) {
+            if (!isAdmin) return false;
+            const newExpense = { id: Date.now(), purpose, amount: parseFloat(amount), date };
+            expenses.push(newExpense);
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Expense added and saved:", newExpense);
+            return true;
+        }
+        
+        function deleteExpense(id) {
+            if (!isAdmin) return;
+            expenses = expenses.filter(e => e.id !== id);
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Expense deleted and saved, id:", id);
+        }
+        
+        function editExpense(id) {
+            if (!isAdmin) return;
+            const item = expenses.find(e => e.id === id);
+            if (!item) return;
+            const t = translations[currentLang];
+            const newPurpose = prompt(t.edit + " purpose:", item.purpose);
+            if (newPurpose === null) return;
+            const newAmount = prompt(t.edit + " amount:", item.amount);
+            if (newAmount === null) return;
+            if (!newAmount || isNaN(parseFloat(newAmount))) {
+                alert("Please enter a valid amount!");
+                return;
+            }
+            const newDate = prompt(t.edit + " date (YYYY-MM-DD):", item.date);
+            if (newDate === null) return;
+            
+            item.purpose = newPurpose;
+            item.amount = parseFloat(newAmount);
+            item.date = newDate;
+            
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Expense edited and saved:", item);
+            alert("✓ Successfully updated and saved!");
+        }
+        
+        function addContributor(name, material, date) {
+            if (!isAdmin) return false;
+            const newContributor = { id: Date.now(), name, material, date: date || getToday() };
+            contributors.push(newContributor);
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Contributor added and saved:", newContributor);
+            return true;
+        }
+        
+        function deleteContributor(id) {
+            if (!isAdmin) return;
+            contributors = contributors.filter(c => c.id !== id);
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Contributor deleted and saved, id:", id);
+        }
+        
+        function editContributor(id) {
+            if (!isAdmin) return;
+            const item = contributors.find(c => c.id === id);
+            if (!item) return;
+            const t = translations[currentLang];
+            const newName = prompt(t.edit + " name:", item.name);
+            if (newName === null) return;
+            const newMaterial = prompt(t.edit + " material:", item.material);
+            if (newMaterial === null) return;
+            const newDate = prompt(t.edit + " date (YYYY-MM-DD):", item.date);
+            
+            item.name = newName;
+            item.material = newMaterial;
+            if (newDate && /^\d{4}-\d{2}-\d{2}$/.test(newDate)) {
+                item.date = newDate;
+            }
+            
+            saveData();  // ✅ SAVE TO LOCALSTORAGE
+            renderAllTables();
+            console.log("✅ Contributor edited and saved:", item);
+            alert("✓ Successfully updated and saved!");
+        }
+        
+        function login() {
+            const password = prompt("Enter Admin Password:");
+            if (password === ADMIN_PASSWORD) {
+                isAdmin = true;
+                applyLanguage();
+                alert("✅ Admin access granted! You can now add, edit, and delete.");
+                console.log("Admin logged in");
+            } else if (password !== null) {
+                alert("❌ Wrong password! Use: " + ADMIN_PASSWORD);
+            }
+        }
+        
+        function logout() {
+            isAdmin = false;
+            applyLanguage();
+            alert("Logged out. Read-only mode.");
+            console.log("Admin logged out");
+        }
+        
+        function toggleAuth() {
+            if (isAdmin) {
+                logout();
+            } else {
+                login();
+            }
+        }
+        
+        // Form submissions
+        document.getElementById("incomeForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!isAdmin) { alert("Please login as admin first!"); return; }
+            const name = document.getElementById("incomeName").value;
+            const amount = document.getElementById("incomeAmount").value;
+            const date = document.getElementById("incomeDate").value;
+            if (name && amount && date) {
+                addIncome(name, amount, date);
+                document.getElementById("incomeName").value = "";
+                document.getElementById("incomeAmount").value = "";
+                document.getElementById("incomeDate").value = getToday();
+            }
+        });
+        
+        document.getElementById("expenseForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!isAdmin) { alert("Please login as admin first!"); return; }
+            const purpose = document.getElementById("expensePurpose").value;
+            const amount = document.getElementById("expenseAmount").value;
+            const date = document.getElementById("expenseDate").value;
+            if (purpose && amount && date) {
+                addExpense(purpose, amount, date);
+                document.getElementById("expensePurpose").value = "";
+                document.getElementById("expenseAmount").value = "";
+                document.getElementById("expenseDate").value = getToday();
+            }
+        });
+        
+        document.getElementById("contributorForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (!isAdmin) { alert("Please login as admin first!"); return; }
+            const name = document.getElementById("contributorName").value;
+            const material = document.getElementById("contributorMaterial").value;
+            const date = document.getElementById("contributorDate").value;
+            if (name && material) {
+                addContributor(name, material, date);
+                document.getElementById("contributorName").value = "";
+                document.getElementById("contributorMaterial").value = "";
+                document.getElementById("contributorDate").value = "";
+            }
+        });
+        
+        // Language switching
+        document.getElementById("btnNepali").addEventListener("click", () => {
+            currentLang = "ne";
+            document.getElementById("btnNepali").classList.add("active");
+            document.getElementById("btnEnglish").classList.remove("active");
+            applyLanguage();
+        });
+        
+        document.getElementById("btnEnglish").addEventListener("click", () => {
+            currentLang = "en";
+            document.getElementById("btnEnglish").classList.add("active");
+            document.getElementById("btnNepali").classList.remove("active");
+            applyLanguage();
+        });
+        
+        document.getElementById("authBtn").addEventListener("click", toggleAuth);
+        
+        function init() {
+            loadData();
+            document.getElementById("incomeDate").value = getToday();
+            document.getElementById("expenseDate").value = getToday();
+            applyLanguage();
+            console.log("✅ System initialized! Admin password: " + ADMIN_PASSWORD);
+            console.log("Current data in localStorage:", {
+                incomes: incomes.length,
+                expenses: expenses.length,
+                contributors: contributors.length
+            });
+        }
+        
+        init();
+    </script>
+</body>
+</html>
